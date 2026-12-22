@@ -1,2 +1,66 @@
-"# JustPoetry" 
-# JustPoetry
+# Just Poetry
+
+An Android app for reading classic poetry: more than a hundred poets, a new poem every day,
+and a page designed for verse.
+
+| Today | Poets | Poet | Reading |
+|---|---|---|---|
+| <img src="docs/screenshots/today.png" width="220" alt="Poem of the day"> | <img src="docs/screenshots/poets.png" width="220" alt="Grid of poet portraits"> | <img src="docs/screenshots/poet.png" width="220" alt="John Keats with his biography and poems"> | <img src="docs/screenshots/reader.png" width="220" alt="Ode to a Nightingale"> |
+
+| Today, dark | Reading, dark | Saved, dark |
+|---|---|---|
+| <img src="docs/screenshots/today-dark.png" width="220" alt="Poem of the day in dark mode"> | <img src="docs/screenshots/reader-dark.png" width="220" alt="A poem in dark mode"> | <img src="docs/screenshots/saved-dark.png" width="220" alt="Saved poems and poets in dark mode"> |
+
+## Features
+
+- A poem of the day, short enough to read in one sitting
+- Portraits and short biographies of the poets
+- Search by title or poet
+- Save poems and poets; anything you've opened can be read offline
+- Adjustable text size, light and dark appearance
+
+## How it's built
+
+Kotlin, Jetpack Compose with Material 3, Dagger Hilt, coroutines and Flow, Room, DataStore,
+Retrofit, kotlinx.serialization and Coil.
+
+```
+ui/      Compose screens, each with a ViewModel exposing one immutable UI state
+domain/  The models screens work with
+data/    Repositories over Room (source of truth), PoetryDB and the bundled poet catalogue
+di/      Hilt modules
+```
+
+Screens observe the database and the network only fills it, so offline is the normal path
+rather than a special case. The [design notes](docs/superpowers/specs/2026-12-22-kotlin-compose-rewrite-design.md)
+explain the decisions.
+
+## Building
+
+You need JDK 17 or newer and Android SDK platform 37.
+
+```bash
+./gradlew :app:installDebug
+```
+
+```bash
+./gradlew :app:testDebugUnitTest :app:lintDebug
+```
+
+Portraits and biographies come from `app/src/main/assets/poets.json`. To rebuild it:
+
+```bash
+python3 tools/build_poet_catalog.py
+```
+
+## History
+
+This began in 2017 as a Java project I wrote as a junior developer. Version 2.0 rebuilds it
+from scratch, keeping the idea, the ink-and-gold logo and existing users' favourite poets.
+The original is in this repository's history, up to commit `51910f7`.
+
+## Credits
+
+Poems from [PoetryDB](https://poetrydb.org). Biographies from Wikipedia, under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Portraits from Wikimedia
+Commons; those that require attribution are credited on the poet's page.
