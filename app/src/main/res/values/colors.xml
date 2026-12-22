@@ -1,15 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#263238</color>
-    <color name="colorPrimaryDark">#000a12</color>
-    <color name="colorAccent">#4f5b62</color>
-    <color name="colorTitle">#ffffff</color>
-    <color name="colorPoem">#4f5b62</color>
-
-    <color name="grey">#545454</color>
-    <color name="gold">#dbb012</color>
-
-    <color name="black_overlay">#66000000</color>
-    <color name="whitish">#EEEEEE</color>
-    <color name="transparent">#00000000</color>
+    <color name="ink">#1B282F</color>
+    <color name="gold">#E3BE4A</color>
+    <color name="window_background">#F7F8F9</color>
 </resources>

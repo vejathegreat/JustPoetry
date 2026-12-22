@@ -1,15 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <string name="app_name">Just Poetry</string>
-    <string name="poet_name">Poet Name</string>
-    <string name="favourites_button">Favourites Button</string>
-    <string name="title_activity_poems">PoemsActivity</string>
-    <string name="action_settings">Settings</string>
-    <string name="title_activity_scrolling">PoemsActivity</string>
-    <string name="title_activity_splash"> Just Poetry</string>
-    <string name="logo">logo</string>
-    <string name="title_activity_display_poem">DisplayPoemActivity</string>
-    <string name="power">Powered by: PoetryDB</string>
 
+    <string name="tab_today">Today</string>
+    <string name="tab_poets">Poets</string>
+    <string name="tab_search">Search</string>
+    <string name="tab_saved">Saved</string>
+
+    <string name="back">Back</string>
+    <string name="try_again">Try again</string>
+    <string name="by_poet">by %1$s</string>
+    <plurals name="line_count">
+        <item quantity="one">%d line</item>
+        <item quantity="other">%d lines</item>
+    </plurals>
+    <plurals name="poem_count">
+        <item quantity="one">%d poem</item>
+        <item quantity="other">%d poems</item>
+    </plurals>
+
+    <string name="poem_of_the_day">Poem of the day</string>
+    <string name="read_the_poem">Read the poem</string>
+    <string name="poem_of_the_day_failed">Today’s poem couldn’t be loaded. Check your connection and try again.</string>
+    <string name="poets_to_meet">Poets to meet</string>
+    <string name="saved_poems">Saved poems</string>
+    <string name="sources">Poems from PoetryDB. Biographies from Wikipedia, CC BY-SA 4.0. Portraits from Wikimedia Commons.</string>
+
+    <string name="save_poet">Save %1$s</string>
+    <string name="unsave_poet">Remove %1$s from saved</string>
+    <string name="show_more">Show more</string>
+    <string name="show_less">Show less</string>
+    <string name="read_on_wikipedia">Read on Wikipedia</string>
+    <string name="portrait_credit">Portrait: %1$s</string>
+    <string name="poems_failed">These poems couldn’t be loaded. Check your connection and try again.</string>
+    <string name="poems_empty">PoetryDB has no poems by this poet right now.</string>
+
+    <string name="search_hint">Search poems and poets</string>
+    <string name="clear_search">Clear search</string>
+    <string name="search_prompt_title">Find a poem</string>
+    <string name="search_prompt_body">Search by title, like “nightingale”, or by poet.</string>
+    <string name="search_empty_title">Nothing found</string>
+    <string name="search_empty_body">Try one word from the title, or the poet’s last name.</string>
+    <string name="search_offline">You’re seeing poems already on this device. PoetryDB couldn’t be reached.</string>
+    <string name="poems">Poems</string>
+    <string name="poets">Poets</string>
+
+    <string name="saved_empty_title">Nothing saved yet</string>
+    <string name="saved_empty_body">Tap the heart on a poem or a poet to keep it here. Poems you’ve opened can be read offline.</string>
+
+    <string name="save_poem">Save poem</string>
+    <string name="unsave_poem">Remove poem from saved</string>
+    <string name="share_poem">Share poem</string>
+    <string name="reading_options">Reading options</string>
+    <string name="text_size">Text size</string>
+    <string name="appearance">Appearance</string>
+    <string name="appearance_system">System</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="poem_failed">This poem couldn’t be loaded. Check your connection and try again.</string>
 </resources>
-
