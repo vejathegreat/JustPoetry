@@ -20,13 +20,19 @@ data class PoemSummary(
     val poet: Poet,
     val lineCount: Int,
     val isFavourite: Boolean,
+    val bundledId: String? = null,
 )
 
-/** [lines] is null until the text has been downloaded. */
+/**
+ * [lines] is null until the text has been downloaded. [bundledId] leads to the matching
+ * [BundledPoem], and [position] is where the reader stopped last time.
+ */
 data class Poem(
     val id: Long,
     val title: String,
     val poet: Poet,
     val lines: List<String>?,
     val isFavourite: Boolean,
+    val bundledId: String? = null,
+    val position: Int? = null,
 )

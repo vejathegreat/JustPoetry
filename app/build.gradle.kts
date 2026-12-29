@@ -58,6 +58,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.glance.appwidget)
+    constraints {
+        implementation(libs.androidx.work.runtime) {
+            because("Glance asks for 2.7.1, whose R8 rules leave widgets blank in release builds")
+        }
+    }
 
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.viewmodel.compose)

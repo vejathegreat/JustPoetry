@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,8 +35,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.evolutionarysoftwares.vmathebula.justpoetry.R
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.PoetRepository
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.PoemCollection
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.Poet
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.asUiState
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.CollectionCard
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.PoetMedallion
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -46,14 +49,22 @@ class PoetsViewModel @Inject constructor(repository: PoetRepository) : ViewModel
 }
 
 @Composable
-fun PoetsRoute(onPoetClick: (String) -> Unit, viewModel: PoetsViewModel = hiltViewModel()) {
+fun PoetsRoute(
+    onPoetClick: (String) -> Unit,
+    onCollectionClick: (PoemCollection) -> Unit,
+    viewModel: PoetsViewModel = hiltViewModel(),
+) {
     val poets by viewModel.poets.collectAsStateWithLifecycle()
-    PoetsScreen(poets, onPoetClick)
+    PoetsScreen(poets, onPoetClick, onCollectionClick)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PoetsScreen(poets: List<Poet>, onPoetClick: (String) -> Unit) {
+fun PoetsScreen(
+    poets: List<Poet>,
+    onPoetClick: (String) -> Unit,
+    onCollectionClick: (PoemCollection) -> Unit,
+) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
@@ -72,6 +83,9 @@ fun PoetsScreen(poets: List<Poet>, onPoetClick: (String) -> Unit) {
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            items(PoemCollection.entries, span = { GridItemSpan(maxLineSpan) }) { collection ->
+                CollectionCard(collection, onClick = { onCollectionClick(collection) })
+            }
             items(poets, key = { it.name }) { poet ->
                 PoetTile(poet, onClick = { onPoetClick(poet.name) })
             }

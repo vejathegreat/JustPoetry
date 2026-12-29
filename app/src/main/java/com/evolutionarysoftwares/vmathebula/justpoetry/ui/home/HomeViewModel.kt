@@ -26,6 +26,7 @@ data class HomeUiState(
     val poemOfTheDay: DailyPoem = DailyPoem.Loading,
     val poetsToMeet: List<Poet> = emptyList(),
     val savedPoems: List<PoemSummary> = emptyList(),
+    val continueReading: PoemSummary? = null,
 )
 
 sealed interface DailyPoem {
@@ -51,8 +52,8 @@ class HomeViewModel @Inject constructor(
         date.flatMapLatest(poemRepository::observePoemOfTheDay),
         dailyPoemFailed,
         poetRepository.observePoets(),
-        poemRepository.observeFavourites(),
-    ) { date, poem, failed, poets, saved ->
+        combine(poemRepository.observeFavourites(), poemRepository.observeContinueReading(), ::Pair),
+    ) { date, poem, failed, poets, (saved, unfinished) ->
         HomeUiState(
             date = date,
             poemOfTheDay = poem.toDailyPoem(failed),
@@ -60,6 +61,7 @@ class HomeViewModel @Inject constructor(
                 .shuffled(Random(date.toEpochDay()))
                 .take(POETS_TO_MEET),
             savedPoems = saved.take(SAVED_POEMS),
+            continueReading = unfinished,
         )
     }.asUiState(HomeUiState(date.value))
 

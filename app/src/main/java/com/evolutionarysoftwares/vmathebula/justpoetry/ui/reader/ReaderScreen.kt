@@ -1,11 +1,8 @@
 package com.evolutionarysoftwares.vmathebula.justpoetry.ui.reader
 
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +11,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,38 +22,42 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.evolutionarysoftwares.vmathebula.justpoetry.R
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.Appearance
-import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.Settings
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.Poem
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.BundledPoemText
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.Reading
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.toShare
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.Message
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.PoetMedallion
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.SaveButton
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.listen.rememberPoemPlayer
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.listen.toListening
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.share.PoemToShare
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.share.ShareSheet
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.share.toPictures
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.theme.VerseSpacing
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.theme.poemTextStyle
 
@@ -71,6 +74,7 @@ fun ReaderRoute(
         onPoetClick = onPoetClick,
         onRetry = viewModel::download,
         onFavouriteChange = viewModel::setFavourite,
+        onPositionChange = viewModel::setPosition,
         onTextScaleChange = viewModel::setTextScale,
         onAppearanceChange = viewModel::setAppearance,
     )
@@ -84,12 +88,32 @@ fun ReaderScreen(
     onPoetClick: (String) -> Unit,
     onRetry: () -> Unit,
     onFavouriteChange: (Boolean) -> Unit,
+    onPositionChange: (Int?) -> Unit,
     onTextScaleChange: (Float) -> Unit,
     onAppearanceChange: (Appearance) -> Unit,
 ) {
     var showOptions by rememberSaveable { mutableStateOf(false) }
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    var showShare by rememberSaveable { mutableStateOf(false) }
+    var reading by rememberSaveable { mutableStateOf(Reading.Both) }
     val poem = uiState.poem
+    val bundledPoem = uiState.bundledPoem
+    val isReady = poem?.lines != null
+    // Keyed so that the saved position applies once the poem has loaded.
+    val listState = key(isReady) {
+        rememberLazyListState(initialFirstVisibleItemIndex = poem?.position ?: 0)
+    }
+    val player = rememberPoemPlayer()
+    val listening = when {
+        bundledPoem != null -> remember(bundledPoem, reading) { bundledPoem.toListening(reading) }
+        isReady -> remember(poem.lines) { poem.toListening() }
+        else -> null
+    }
+    if (isReady) {
+        LifecycleStartEffect(listState) {
+            onStopOrDispose { onPositionChange(listState.unfinishedPosition()) }
+        }
+    }
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
@@ -101,13 +125,23 @@ fun ReaderScreen(
                     }
                 },
                 actions = {
+                    if (listening != null && player.canPlay(listening)) {
+                        ListenButton(
+                            isPlaying = player.isPlaying,
+                            onPlay = {
+                                val firstLine = if (bundledPoem == null) listState.firstVisibleItemIndex - 1 else 0
+                                player.play(listening.from(firstLine))
+                            },
+                            onStop = player::stop,
+                        )
+                    }
                     IconButton(onClick = { showOptions = true }) {
                         Icon(
                             painterResource(R.drawable.ic_text_size),
                             stringResource(R.string.reading_options),
                         )
                     }
-                    if (poem != null) PoemActions(poem, onFavouriteChange)
+                    if (poem != null) PoemActions(poem, onShare = { showShare = true }, onFavouriteChange)
                 },
                 scrollBehavior = scrollBehavior,
             )
@@ -120,7 +154,19 @@ fun ReaderScreen(
             contentAlignment = Alignment.TopCenter,
         ) {
             when {
-                poem?.lines != null -> PoemText(poem, poem.lines, uiState.settings.textScale, onPoetClick)
+                bundledPoem != null -> BundledPoemText(
+                    bundledPoem,
+                    reading,
+                    onReadingChange = {
+                        player.stop()
+                        reading = it
+                    },
+                    uiState.settings.textScale,
+                    listState,
+                    onPoetClick = poem?.poet?.takeIf { it.biography != null }?.let { { onPoetClick(it.name) } },
+                )
+                poem?.lines != null ->
+                    PoemText(poem, poem.lines, uiState.settings.textScale, listState, onPoetClick)
                 uiState.hasFailed -> Message(stringResource(R.string.poem_failed), onRetry = onRetry)
                 else -> CircularProgressIndicator(Modifier.align(Alignment.Center))
             }
@@ -131,13 +177,42 @@ fun ReaderScreen(
             ReadingOptions(uiState.settings, onTextScaleChange, onAppearanceChange)
         }
     }
+    if (showShare && poem?.lines != null) {
+        val toShare = remember(poem.id, reading) {
+            bundledPoem?.toShare(reading, listState.firstVisibleItemIndex)
+                ?: PoemToShare(
+                    title = poem.title,
+                    poet = poem.poet.displayName,
+                    lines = poem.lines,
+                    pictures = poem.lines.toPictures(),
+                    firstLine = (listState.firstVisibleItemIndex - 1).coerceAtLeast(0),
+                )
+        }
+        ShareSheet(toShare, onDismiss = { showShare = false })
+    }
+}
+
+/** Null at the very start and once the end has been seen, when there is nothing to come back to. */
+private fun LazyListState.unfinishedPosition(): Int? {
+    val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: return null
+    val isFinished = lastVisible >= layoutInfo.totalItemsCount - 2
+    return firstVisibleItemIndex.takeIf { it > 0 && !isFinished }
 }
 
 @Composable
-private fun PoemActions(poem: Poem, onFavouriteChange: (Boolean) -> Unit) {
-    val context = LocalContext.current
+private fun ListenButton(isPlaying: Boolean, onPlay: () -> Unit, onStop: () -> Unit) {
+    IconButton(onClick = if (isPlaying) onStop else onPlay) {
+        Icon(
+            painterResource(if (isPlaying) R.drawable.ic_stop else R.drawable.ic_listen),
+            stringResource(if (isPlaying) R.string.stop_listening else R.string.listen),
+        )
+    }
+}
+
+@Composable
+private fun PoemActions(poem: Poem, onShare: () -> Unit, onFavouriteChange: (Boolean) -> Unit) {
     if (poem.lines != null) {
-        IconButton(onClick = { context.share(poem, poem.lines) }) {
+        IconButton(onClick = onShare) {
             Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share_poem))
         }
     }
@@ -154,6 +229,7 @@ private fun PoemText(
     poem: Poem,
     lines: List<String>,
     textScale: Float,
+    listState: LazyListState,
     onPoetClick: (String) -> Unit,
 ) {
     val style = poemTextStyle(textScale)
@@ -162,6 +238,7 @@ private fun PoemText(
             .widthIn(max = 640.dp)
             .fillMaxSize()
             .padding(horizontal = 24.dp),
+        state = listState,
     ) {
         item {
             Text(
@@ -199,60 +276,4 @@ private fun PoemText(
         }
         item { Spacer(Modifier.height(64.dp)) }
     }
-}
-
-@Composable
-private fun ReadingOptions(
-    settings: Settings,
-    onTextScaleChange: (Float) -> Unit,
-    onAppearanceChange: (Appearance) -> Unit,
-) {
-    val textSizeLabel = stringResource(R.string.text_size)
-    Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 32.dp)) {
-        Text(textSizeLabel, style = MaterialTheme.typography.titleMedium)
-        Slider(
-            value = settings.textScale,
-            onValueChange = onTextScaleChange,
-            modifier = Modifier.semantics { contentDescription = textSizeLabel },
-            valueRange = 0.8f..1.6f,
-            steps = 7,
-        )
-        Text(
-            stringResource(R.string.appearance),
-            Modifier.padding(top = 16.dp, bottom = 8.dp),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            Appearance.entries.forEachIndexed { index, appearance ->
-                SegmentedButton(
-                    selected = appearance == settings.appearance,
-                    onClick = { onAppearanceChange(appearance) },
-                    shape = SegmentedButtonDefaults.itemShape(index, Appearance.entries.size),
-                ) {
-                    Text(stringResource(appearance.label))
-                }
-            }
-        }
-    }
-}
-
-private val Appearance.label: Int
-    get() = when (this) {
-        Appearance.System -> R.string.appearance_system
-        Appearance.Light -> R.string.appearance_light
-        Appearance.Dark -> R.string.appearance_dark
-    }
-
-private fun Context.share(poem: Poem, lines: List<String>) {
-    val text = buildString {
-        appendLine(poem.title)
-        appendLine(poem.poet.displayName)
-        appendLine()
-        lines.forEach(::appendLine)
-    }
-    val send = Intent(Intent.ACTION_SEND)
-        .setType("text/plain")
-        .putExtra(Intent.EXTRA_SUBJECT, poem.title)
-        .putExtra(Intent.EXTRA_TEXT, text.trimEnd())
-    startActivity(Intent.createChooser(send, null))
 }

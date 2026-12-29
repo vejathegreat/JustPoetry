@@ -106,7 +106,7 @@ fun PoetRow(poet: Poet, onClick: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SavedMark() {
+internal fun SavedMark() {
     Icon(
         painterResource(R.drawable.ic_favourite_filled),
         contentDescription = stringResource(R.string.tab_saved),

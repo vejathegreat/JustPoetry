@@ -3,6 +3,7 @@ package com.evolutionarysoftwares.vmathebula.justpoetry.ui.navigation
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.evolutionarysoftwares.vmathebula.justpoetry.R
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.PoemCollection
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -22,6 +23,12 @@ data class PoetDestination(val name: String)
 
 @Serializable
 data class ReaderDestination(val poemId: Long)
+
+@Serializable
+data class CollectionDestination(val collection: PoemCollection)
+
+@Serializable
+data class FilmDestination(val youtubeId: String)
 
 enum class Tab(val destination: Any, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     Today(TodayDestination, R.string.tab_today, R.drawable.ic_today),

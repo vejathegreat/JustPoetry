@@ -11,18 +11,22 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.Appearance
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.SettingsRepository
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.navigation.JustPoetryNavigation
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.theme.JustPoetryTheme
+import com.evolutionarysoftwares.vmathebula.justpoetry.widget.DailyPoemWidget
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
@@ -57,5 +61,11 @@ class MainActivity : ComponentActivity() {
             }
             JustPoetryTheme(darkTheme) { JustPoetryNavigation() }
         }
+    }
+
+    /** Otherwise the widget could show yesterday's poem beside the app showing today's. */
+    override fun onStart() {
+        super.onStart()
+        lifecycleScope.launch { DailyPoemWidget().updateAll(applicationContext) }
     }
 }

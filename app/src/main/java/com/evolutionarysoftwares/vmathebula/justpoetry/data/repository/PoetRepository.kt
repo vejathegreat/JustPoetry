@@ -42,7 +42,7 @@ class OfflineFirstPoetRepository @Inject constructor(
         poetDao.insertMissing(catalog.names.map { PoetEntity(it) })
         remoteResult {
             val names = remote.authors()
-            if (names.isNotEmpty()) poetDao.sync(names)
+            if (names.isNotEmpty()) poetDao.sync(names + catalog.bundledNames)
         }
     }
 
