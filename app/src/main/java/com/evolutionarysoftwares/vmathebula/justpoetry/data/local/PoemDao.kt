@@ -7,7 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
-private const val ROW = "id, author, title, line_count, is_favourite, african_id"
+private const val ROW = "id, author, title, line_count, is_favourite, bundled_id"
 
 @Dao
 interface PoemDao {
@@ -18,8 +18,8 @@ interface PoemDao {
     @Query("SELECT $ROW FROM poems WHERE is_favourite = 1 ORDER BY title COLLATE NOCASE, occurrence")
     fun observeFavourites(): Flow<List<PoemRow>>
 
-    @Query("SELECT $ROW FROM poems WHERE african_id IS NOT NULL")
-    fun observeAfrican(): Flow<List<PoemRow>>
+    @Query("SELECT $ROW FROM poems WHERE bundled_id IS NOT NULL")
+    fun observeBundled(): Flow<List<PoemRow>>
 
     @Query("SELECT $ROW FROM poems WHERE position IS NOT NULL ORDER BY read_at DESC LIMIT 1")
     fun observeLastUnfinished(): Flow<PoemRow?>
@@ -31,15 +31,15 @@ interface PoemDao {
     fun observeDaily(epochDay: Long): Flow<PoemEntity?>
 
     /**
-     * Matches titles, plus any [africanIds] found by other means.
+     * Matches titles, plus any [bundledIds] found by other means.
      * instr() rather than LIKE, so that % and _ in a query are matched literally.
      */
     @Query(
         "SELECT $ROW FROM poems WHERE instr(lower(title), lower(:query)) > 0 " +
-            "OR african_id IN (:africanIds) " +
+            "OR bundled_id IN (:bundledIds) " +
             "ORDER BY title COLLATE NOCASE, author, occurrence LIMIT :limit",
     )
-    suspend fun search(query: String, africanIds: List<String>, limit: Int): List<PoemRow>
+    suspend fun search(query: String, bundledIds: List<String>, limit: Int): List<PoemRow>
 
     @Query("SELECT * FROM poems WHERE id = :id")
     suspend fun find(id: Long): PoemEntity?
@@ -50,10 +50,10 @@ interface PoemDao {
     @Query("SELECT poem_id FROM daily_poems WHERE epoch_day = :epochDay")
     suspend fun findDailyId(epochDay: Long): Long?
 
-    @Query("SELECT id FROM poems WHERE african_id = :africanId")
-    suspend fun findAfrican(africanId: String): Long?
+    @Query("SELECT id FROM poems WHERE bundled_id = :bundledId")
+    suspend fun findBundled(bundledId: String): Long?
 
-    @Query("SELECT id FROM poems WHERE text IS NOT NULL AND african_id IS NULL AND line_count <= :maxLines ORDER BY RANDOM() LIMIT 1")
+    @Query("SELECT id FROM poems WHERE text IS NOT NULL AND bundled_id IS NULL AND line_count <= :maxLines ORDER BY RANDOM() LIMIT 1")
     suspend fun findRandomDownloadedId(maxLines: Int): Long?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -64,16 +64,16 @@ interface PoemDao {
 
     /** Adds new bundled poems and corrects ones stored by an earlier version of the app. */
     @Transaction
-    suspend fun storeAfrican(poems: List<PoemEntity>) {
+    suspend fun storeBundled(poems: List<PoemEntity>) {
         insertMissing(poems)
-        poems.forEach { updateAfrican(it.africanId!!, it.author, it.title, it.lineCount, it.text!!) }
+        poems.forEach { updateBundled(it.bundledId!!, it.author, it.title, it.lineCount, it.text!!) }
     }
 
     @Query(
         "UPDATE poems SET author = :author, title = :title, line_count = :lineCount, text = :text " +
-            "WHERE african_id = :africanId",
+            "WHERE bundled_id = :bundledId",
     )
-    suspend fun updateAfrican(africanId: String, author: String, title: String, lineCount: Int, text: String)
+    suspend fun updateBundled(bundledId: String, author: String, title: String, lineCount: Int, text: String)
 
     @Query("UPDATE poems SET position = :position, read_at = :readAt WHERE id = :id")
     suspend fun setPosition(id: Long, position: Int?, readAt: Long)

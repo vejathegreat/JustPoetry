@@ -39,6 +39,14 @@
     <string name="african_voices">African Voices</string>
     <string name="african_voices_summary">Poems from across the continent, many with the original beside the English</string>
     <string name="african_voices_intro">Songs, prayers and poems from across the continent. All of them can be read offline.</string>
+    <string name="black_voices">Black Voices</string>
+    <string name="black_voices_summary">Black poets who wrote for freedom, love and spring, many read aloud</string>
+    <string name="black_voices_intro">Black poets from the Americas, from slavery to the Harlem Renaissance. Tap the speaker in a poem to hear it. Ten of them are read by people.</string>
+    <string name="contemporary_poets">Poets of our time</string>
+    <string name="contemporary_poets_introduction">Their work is still in copyright, so these links open where you can see, hear or read them.</string>
+    <string name="listen">Listen</string>
+    <string name="stop_listening">Stop listening</string>
+    <string name="read_aloud_by">Read aloud by %1$s for LibriVox. Plays online.</string>
     <string name="poem_origin">%1$s · %2$s · %3$s</string>
     <string name="excerpt">Excerpt</string>
     <string name="reading_both">Both</string>

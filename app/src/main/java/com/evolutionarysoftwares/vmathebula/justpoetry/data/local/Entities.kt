@@ -19,7 +19,7 @@ data class PoetEntity(
     tableName = "poems",
     indices = [
         Index(value = ["author", "title", "occurrence"], unique = true),
-        Index(value = ["african_id"], unique = true),
+        Index(value = ["bundled_id"], unique = true),
     ],
 )
 data class PoemEntity(
@@ -31,8 +31,8 @@ data class PoemEntity(
     /** Newline-separated text, or null until the poem has been downloaded. */
     val text: String? = null,
     @ColumnInfo(name = "is_favourite") val isFavourite: Boolean = false,
-    /** Set only for a poem from the bundled African Voices collection. */
-    @ColumnInfo(name = "african_id") val africanId: String? = null,
+    /** Set only for a poem that ships with the app. */
+    @ColumnInfo(name = "bundled_id") val bundledId: String? = null,
     /** Where the reader stopped, or null when the poem is unopened or finished. */
     val position: Int? = null,
     @ColumnInfo(name = "read_at") val readAt: Long? = null,
@@ -51,5 +51,5 @@ data class PoemRow(
     val title: String,
     @ColumnInfo(name = "line_count") val lineCount: Int,
     @ColumnInfo(name = "is_favourite") val isFavourite: Boolean,
-    @ColumnInfo(name = "african_id") val africanId: String?,
+    @ColumnInfo(name = "bundled_id") val bundledId: String?,
 )

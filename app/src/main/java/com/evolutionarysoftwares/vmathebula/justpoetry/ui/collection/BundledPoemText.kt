@@ -1,5 +1,6 @@
-package com.evolutionarysoftwares.vmathebula.justpoetry.ui.african
+package com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,9 +29,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.evolutionarysoftwares.vmathebula.justpoetry.R
-import com.evolutionarysoftwares.vmathebula.justpoetry.domain.AfricanPoem
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.BundledPoem
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.verses
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.reader.poemLine
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.share.PoemToShare
@@ -44,25 +46,27 @@ enum class Reading { Both, Original, English }
 private val TwoColumnWidth = 600.dp
 
 @Composable
-fun AfricanPoemText(
-    poem: AfricanPoem,
+fun BundledPoemText(
+    poem: BundledPoem,
     reading: Reading,
     onReadingChange: (Reading) -> Unit,
     textScale: Float,
     listState: LazyListState,
+    onPoetClick: (() -> Unit)?,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        PoemContent(poem, reading, onReadingChange, textScale, listState, maxWidth >= TwoColumnWidth)
+        PoemContent(poem, reading, onReadingChange, textScale, listState, onPoetClick, maxWidth >= TwoColumnWidth)
     }
 }
 
 @Composable
 private fun PoemContent(
-    poem: AfricanPoem,
+    poem: BundledPoem,
     reading: Reading,
     onReadingChange: (Reading) -> Unit,
     textScale: Float,
     listState: LazyListState,
+    onPoetClick: (() -> Unit)?,
     isWide: Boolean,
 ) {
     val hasBoth = poem.hasBoth
@@ -80,7 +84,7 @@ private fun PoemContent(
             .padding(horizontal = 24.dp),
         state = listState,
     ) {
-        item { PoemHeader(poem) }
+        item { PoemHeader(poem, onPoetClick) }
         if (hasBoth) item { ReadingSwitch(poem.language, reading, onReadingChange) }
         itemsIndexed((original ?: english).orEmpty()) { index, verse ->
             when {
@@ -105,7 +109,7 @@ private fun PoemContent(
 }
 
 @Composable
-private fun PoemHeader(poem: AfricanPoem) {
+private fun PoemHeader(poem: BundledPoem, onPoetClick: (() -> Unit)?) {
     Column(Modifier.padding(top = 8.dp, bottom = 24.dp)) {
         Text(
             poem.title,
@@ -114,8 +118,11 @@ private fun PoemHeader(poem: AfricanPoem) {
         )
         Text(
             poem.poet,
-            Modifier.padding(top = 12.dp),
+            Modifier
+                .clickable(enabled = onPoetClick != null) { onPoetClick?.invoke() }
+                .padding(top = 12.dp),
             style = MaterialTheme.typography.titleMedium,
+            textDecoration = if (onPoetClick != null) TextDecoration.Underline else null,
         )
         Text(
             stringResource(R.string.poem_origin, poem.language, poem.region, poem.composed),
@@ -178,7 +185,7 @@ private fun Verse(lines: List<String>, style: TextStyle, modifier: Modifier = Mo
 }
 
 @Composable
-private fun About(poem: AfricanPoem) {
+private fun About(poem: BundledPoem) {
     val uriHandler = LocalUriHandler.current
     Column(
         Modifier.padding(bottom = 48.dp),
@@ -198,6 +205,9 @@ private fun About(poem: AfricanPoem) {
         poem.translator?.let {
             Text(stringResource(R.string.english_by, it), style = small, color = muted)
         }
+        poem.recording?.let {
+            Text(stringResource(R.string.read_aloud_by, it.reader), style = small, color = muted)
+        }
         val source = with(poem.source) { listOfNotNull(title, by, year.toString(), pages) }
         Text(
             stringResource(R.string.poem_source, source.joinToString(", ")),
@@ -212,10 +222,10 @@ private fun About(poem: AfricanPoem) {
     }
 }
 
-private val AfricanPoem.hasBoth get() = original != null && english != null
+private val BundledPoem.hasBoth get() = original != null && english != null
 
 /** Shares what is on screen: with both texts showing, the original and then the English. */
-internal fun AfricanPoem.toShare(reading: Reading, firstVisibleItem: Int): PoemToShare {
+internal fun BundledPoem.toShare(reading: Reading, firstVisibleItem: Int): PoemToShare {
     val originalLines = original.takeUnless { hasBoth && reading == Reading.English }
     val englishLines = english.takeUnless { hasBoth && reading == Reading.Original }
     val lines = if (originalLines != null && englishLines != null) {

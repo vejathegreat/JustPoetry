@@ -47,12 +47,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.evolutionarysoftwares.vmathebula.justpoetry.R
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.Appearance
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.Poem
-import com.evolutionarysoftwares.vmathebula.justpoetry.ui.african.AfricanPoemText
-import com.evolutionarysoftwares.vmathebula.justpoetry.ui.african.Reading
-import com.evolutionarysoftwares.vmathebula.justpoetry.ui.african.toShare
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.BundledPoemText
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.Reading
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.toShare
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.Message
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.PoetMedallion
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.SaveButton
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.listen.rememberPoemPlayer
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.listen.toListening
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.share.PoemToShare
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.share.ShareSheet
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.share.toPictures
@@ -95,11 +97,17 @@ fun ReaderScreen(
     var showShare by rememberSaveable { mutableStateOf(false) }
     var reading by rememberSaveable { mutableStateOf(Reading.Both) }
     val poem = uiState.poem
-    val africanPoem = uiState.africanPoem
+    val bundledPoem = uiState.bundledPoem
     val isReady = poem?.lines != null
     // Keyed so that the saved position applies once the poem has loaded.
     val listState = key(isReady) {
         rememberLazyListState(initialFirstVisibleItemIndex = poem?.position ?: 0)
+    }
+    val player = rememberPoemPlayer()
+    val listening = when {
+        bundledPoem != null -> remember(bundledPoem, reading) { bundledPoem.toListening(reading) }
+        isReady -> remember(poem.lines) { poem.toListening() }
+        else -> null
     }
     if (isReady) {
         LifecycleStartEffect(listState) {
@@ -117,6 +125,16 @@ fun ReaderScreen(
                     }
                 },
                 actions = {
+                    if (listening != null && player.canPlay(listening)) {
+                        ListenButton(
+                            isPlaying = player.isPlaying,
+                            onPlay = {
+                                val firstLine = if (bundledPoem == null) listState.firstVisibleItemIndex - 1 else 0
+                                player.play(listening.from(firstLine))
+                            },
+                            onStop = player::stop,
+                        )
+                    }
                     IconButton(onClick = { showOptions = true }) {
                         Icon(
                             painterResource(R.drawable.ic_text_size),
@@ -136,12 +154,16 @@ fun ReaderScreen(
             contentAlignment = Alignment.TopCenter,
         ) {
             when {
-                africanPoem != null -> AfricanPoemText(
-                    africanPoem,
+                bundledPoem != null -> BundledPoemText(
+                    bundledPoem,
                     reading,
-                    onReadingChange = { reading = it },
+                    onReadingChange = {
+                        player.stop()
+                        reading = it
+                    },
                     uiState.settings.textScale,
                     listState,
+                    onPoetClick = poem?.poet?.takeIf { it.biography != null }?.let { { onPoetClick(it.name) } },
                 )
                 poem?.lines != null ->
                     PoemText(poem, poem.lines, uiState.settings.textScale, listState, onPoetClick)
@@ -157,7 +179,7 @@ fun ReaderScreen(
     }
     if (showShare && poem?.lines != null) {
         val toShare = remember(poem.id, reading) {
-            africanPoem?.toShare(reading, listState.firstVisibleItemIndex)
+            bundledPoem?.toShare(reading, listState.firstVisibleItemIndex)
                 ?: PoemToShare(
                     title = poem.title,
                     poet = poem.poet.displayName,
@@ -175,6 +197,16 @@ private fun LazyListState.unfinishedPosition(): Int? {
     val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: return null
     val isFinished = lastVisible >= layoutInfo.totalItemsCount - 2
     return firstVisibleItemIndex.takeIf { it > 0 && !isFinished }
+}
+
+@Composable
+private fun ListenButton(isPlaying: Boolean, onPlay: () -> Unit, onStop: () -> Unit) {
+    IconButton(onClick = if (isPlaying) onStop else onPlay) {
+        Icon(
+            painterResource(if (isPlaying) R.drawable.ic_stop else R.drawable.ic_listen),
+            stringResource(if (isPlaying) R.string.stop_listening else R.string.listen),
+        )
+    }
 }
 
 @Composable

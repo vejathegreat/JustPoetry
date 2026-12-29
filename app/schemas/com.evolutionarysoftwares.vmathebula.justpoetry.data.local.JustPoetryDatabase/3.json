@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "84da64dbb707ac47204d3330df3b192c",
+    "identityHash": "594f611b94c060410e9d2594f25d8ab7",
     "entities": [
       {
         "tableName": "poets",
@@ -30,7 +30,7 @@
       },
       {
         "tableName": "poems",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `author` TEXT NOT NULL, `title` TEXT NOT NULL, `occurrence` INTEGER NOT NULL, `line_count` INTEGER NOT NULL, `text` TEXT, `is_favourite` INTEGER NOT NULL, `african_id` TEXT, `position` INTEGER, `read_at` INTEGER)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `author` TEXT NOT NULL, `title` TEXT NOT NULL, `occurrence` INTEGER NOT NULL, `line_count` INTEGER NOT NULL, `text` TEXT, `is_favourite` INTEGER NOT NULL, `bundled_id` TEXT, `position` INTEGER, `read_at` INTEGER)",
         "fields": [
           {
             "fieldPath": "id",
@@ -74,8 +74,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "africanId",
-            "columnName": "african_id",
+            "fieldPath": "bundledId",
+            "columnName": "bundled_id",
             "affinity": "TEXT"
           },
           {
@@ -108,13 +108,13 @@
             "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_poems_author_title_occurrence` ON `${TABLE_NAME}` (`author`, `title`, `occurrence`)"
           },
           {
-            "name": "index_poems_african_id",
+            "name": "index_poems_bundled_id",
             "unique": true,
             "columnNames": [
-              "african_id"
+              "bundled_id"
             ],
             "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_poems_african_id` ON `${TABLE_NAME}` (`african_id`)"
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_poems_bundled_id` ON `${TABLE_NAME}` (`bundled_id`)"
           }
         ]
       },
@@ -145,7 +145,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '84da64dbb707ac47204d3330df3b192c')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '594f611b94c060410e9d2594f25d8ab7')"
     ]
   }
 }

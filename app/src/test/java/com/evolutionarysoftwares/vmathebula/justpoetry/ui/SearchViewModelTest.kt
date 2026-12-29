@@ -97,7 +97,7 @@ class SearchViewModelTest {
 
         override fun observePoemsBy(author: String): Flow<List<PoemSummary>> = flowOf(emptyList())
         override fun observeFavourites(): Flow<List<PoemSummary>> = flowOf(emptyList())
-        override fun observeAfricanPoems(): Flow<List<PoemSummary>> = flowOf(emptyList())
+        override fun observeBundledPoems(): Flow<List<PoemSummary>> = flowOf(emptyList())
         override fun observeContinueReading() = flowOf(null)
         override suspend fun setPosition(id: Long, position: Int?) = Unit
         override fun observePoem(id: Long) = flowOf(null)

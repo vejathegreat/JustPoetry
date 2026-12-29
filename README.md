@@ -16,6 +16,8 @@ and a page designed for verse.
 - A poem of the day, short enough to read in one sitting
 - Portraits and short biographies of the poets
 - African Voices: 20 poems from nine languages, many with the original beside the English
+- Black Voices: 15 poems by Black poets of the Americas, and links to poets of our time
+- Listen: human recordings for ten poems, and the phone's own voice for the rest
 - Search by title or poet, and African Voices by language too
 - Continue reading: Today offers the last unfinished poem, opened where you stopped
 - Share a poem as text, or one verse as a picture
@@ -65,7 +67,8 @@ The original is in this repository's history, up to commit `51910f7`.
 
 ## Credits
 
-Poems from [PoetryDB](https://poetrydb.org). Each African Voices poem lists its source, and the
-[collection notes](docs/african-voices.md) cover rights and the texts still to be checked. Biographies from Wikipedia, under
+Poems from [PoetryDB](https://poetrydb.org). Every poem that ships with the app lists its source, and the
+notes on [African Voices](docs/african-voices.md) and [Black Voices](docs/black-voices.md) cover rights and the texts still to be checked.
+Recordings are by the volunteers of [LibriVox](https://librivox.org), in the public domain. Biographies from Wikipedia, under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Portraits from Wikimedia
 Commons; those that require attribution are credited on the poet's page.

@@ -51,12 +51,12 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
-/** Lets the bundled African poems sit beside PoetryDB's, and remembers unfinished poems. */
+/** Lets the app's own poems sit beside PoetryDB's, and remembers unfinished poems. */
 val MIGRATION_2_3 = object : Migration(2, 3) {
     override fun migrate(db: SupportSQLiteDatabase) {
-        db.execSQL("ALTER TABLE poems ADD COLUMN african_id TEXT")
+        db.execSQL("ALTER TABLE poems ADD COLUMN bundled_id TEXT")
         db.execSQL("ALTER TABLE poems ADD COLUMN position INTEGER")
         db.execSQL("ALTER TABLE poems ADD COLUMN read_at INTEGER")
-        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_poems_african_id ON poems (african_id)")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_poems_bundled_id ON poems (bundled_id)")
     }
 }

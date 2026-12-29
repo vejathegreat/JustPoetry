@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""Regenerates app/src/main/assets/poets.json.
+"""Regenerates app/src/main/assets/poets.json and bundled_poets.json.
 
 Joins PoetryDB's author list with Wikipedia (dates, short biography, portrait).
 Names that are ambiguous on Wikipedia are pinned in OVERRIDES so that a poet is
 never shown with a namesake's face. Run from the repository root:
 
-    python3 tools/build_poet_catalog.py
+    python3 tools/build_poet_catalog.py            # both files
+    python3 tools/build_poet_catalog.py --bundled  # only the poets missing from PoetryDB
 """
 import json
 import re
 import subprocess
+import sys
 import time
 import urllib.parse
 
 OUTPUT = "app/src/main/assets/poets.json"
+BUNDLED_OUTPUT = "app/src/main/assets/bundled_poets.json"
 PORTRAIT_WIDTH = 500  # One of Wikimedia's standard thumbnail sizes.
 
 OVERRIDES = {
@@ -32,6 +35,23 @@ OVERRIDES = {
     "Sir John Suckling": "John Suckling (poet)",
     "Thomas Campbell": "Thomas Campbell (poet)",
     "William Browne": "William Browne (poet)",
+}
+
+# Poets of African Voices and Black Voices whom PoetryDB doesn't have, spelled as in those files.
+BUNDLED_POETS = {
+    "Alice Dunbar-Nelson": "Alice Dunbar Nelson",
+    "C. Louis Leipoldt": "C. Louis Leipoldt",
+    "Claude McKay": "Claude McKay",
+    "Countee Cullen": "Countee Cullen",
+    "Enoch Sontonga": "Enoch Sontonga",
+    "Eugène Marais": "Eugène Marais",
+    "Frances E. W. Harper": "Frances Harper",
+    "George Marion McClellan": "George Marion McClellan",
+    "George Moses Horton": "George Moses Horton",
+    "James D. Corrothers": "James D. Corrothers",
+    "James Weldon Johnson": "James Weldon Johnson",
+    "Jan F. E. Celliers": "Jan F. E. Celliers",
+    "Joseph S. Cotter Jr.": "Joseph Seamon Cotter Jr.",
 }
 
 # PoetryDB lists some poets under a partial name or without its accents.
@@ -90,6 +110,7 @@ def licences(files):
 
 def clean(text):
     text = re.sub(r"\s+", " ", text)
+    text = re.sub(r"\( (?:[A-Z]{2,}-\w+)?; |\(; ", "(", text)  # "( LY-polt; 28 December"
     # Plain-text extracts drop pronunciations but leave their punctuation behind.
     return re.sub(r"\(\s*,(?:\s*commonly)?\s*;?\s*", "(", text).replace(" ()", "").strip() or None
 
@@ -99,8 +120,13 @@ def chunks(items, size):
 
 
 def main():
-    names = get("https://poetrydb.org/author")["authors"]
-    titles = [OVERRIDES.get(n, n) for n in names]
+    build(list(BUNDLED_POETS), list(BUNDLED_POETS.values()), BUNDLED_OUTPUT)
+    if "--bundled" not in sys.argv:
+        names = get("https://poetrydb.org/author")["authors"]
+        build(names, [OVERRIDES.get(n, n) for n in names], OUTPUT)
+
+
+def build(names, titles, output):
     pages = {k: v for part in map(lookup, chunks(titles, 20)) for k, v in part.items()}
     files = sorted({p["pageimage"] for p in pages.values() if "pageimage" in p})
     licence = {k: v for part in map(licences, chunks(files, 40)) for k, v in part.items()}
@@ -131,7 +157,7 @@ def main():
             print("NO PORTRAIT", name)
         catalog.append({k: v for k, v in entry.items() if v})
 
-    with open(OUTPUT, "w", encoding="utf-8") as out:
+    with open(output, "w", encoding="utf-8") as out:
         json.dump(catalog, out, ensure_ascii=False, indent=1)
         out.write("\n")
     print(len(catalog), "poets,", sum("portraitUrl" in p for p in catalog), "portraits")

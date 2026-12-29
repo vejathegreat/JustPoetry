@@ -42,9 +42,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.evolutionarysoftwares.vmathebula.justpoetry.R
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.PoemCollection
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.PoemSummary
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.Poet
-import com.evolutionarysoftwares.vmathebula.justpoetry.ui.african.AfricanVoicesCard
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.CollectionCard
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.Message
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.PoemRow
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.PoetMedallion
@@ -62,7 +63,7 @@ import java.time.format.DateTimeFormatter
 fun HomeRoute(
     onPoemClick: (Long) -> Unit,
     onPoetClick: (String) -> Unit,
-    onAfricanVoicesClick: () -> Unit,
+    onCollectionClick: (PoemCollection) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -74,7 +75,7 @@ fun HomeRoute(
         uiState,
         onPoemClick,
         onPoetClick,
-        onAfricanVoicesClick,
+        onCollectionClick,
         onRetry = viewModel::refreshPoemOfTheDay,
     )
 }
@@ -84,7 +85,7 @@ fun HomeScreen(
     uiState: HomeUiState,
     onPoemClick: (Long) -> Unit,
     onPoetClick: (String) -> Unit,
-    onAfricanVoicesClick: () -> Unit,
+    onCollectionClick: (PoemCollection) -> Unit,
     onRetry: () -> Unit,
 ) {
     Scaffold { innerPadding ->
@@ -99,10 +100,11 @@ fun HomeScreen(
                 item { ContinueReading(poem, onClick = { onPoemClick(poem.id) }) }
             }
             item { PoemOfTheDay(uiState.poemOfTheDay, onPoemClick, onRetry) }
-            item {
+            items(PoemCollection.entries) { collection ->
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    AfricanVoicesCard(
-                        onAfricanVoicesClick,
+                    CollectionCard(
+                        collection,
+                        onClick = { onCollectionClick(collection) },
                         Modifier
                             .padding(start = 12.dp, end = 12.dp, top = 12.dp)
                             .widthIn(max = 640.dp),
@@ -234,8 +236,8 @@ private fun DailyPoemContent(state: DailyPoem.Ready, onPoemClick: (Long) -> Unit
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            // African Voices credits read as phrases, such as "Traditional", so "by" would jar.
-            if (poem.africanId == null) {
+            // Some credits read as phrases, such as "Traditional", so "by" would jar.
+            if (poem.bundledId == null) {
                 stringResource(R.string.by_poet, poem.poet.displayName)
             } else {
                 poem.poet.displayName

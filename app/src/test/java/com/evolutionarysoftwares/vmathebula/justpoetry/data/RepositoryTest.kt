@@ -30,7 +30,7 @@ import java.time.ZoneOffset
 @RunWith(AndroidJUnit4::class)
 class RepositoryTest {
 
-    private val today = LocalDate.of(2026, 12, 22) // Not one of the days that belong to African Voices.
+    private val today = LocalDate.of(2026, 12, 22) // Not one of the days that feature a bundled poem.
     private val responses = mutableMapOf<String, String>()
     private val server = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
@@ -40,9 +40,10 @@ class RepositoryTest {
         }
     }
     private lateinit var database: JustPoetryDatabase
+    private lateinit var catalog: FakePoetCatalog
     private lateinit var poets: OfflineFirstPoetRepository
     private lateinit var poems: OfflineFirstPoemRepository
-    private val africanPoems = FakeAfricanPoems()
+    private val bundledPoems = FakeBundledPoems()
     private val clock = SteppingClock()
 
     @Before
@@ -52,14 +53,14 @@ class RepositoryTest {
             ApplicationProvider.getApplicationContext(),
             JustPoetryDatabase::class.java,
         ).build()
-        val catalog = FakePoetCatalog("Keats", "Byron")
+        val catalog = FakePoetCatalog("Keats", "Byron").also { catalog = it }
         val remote = remoteFor(server)
         poets = OfflineFirstPoetRepository(database.poetDao(), catalog, remote, Dispatchers.IO)
         poems = OfflineFirstPoemRepository(
             database.poemDao(),
             catalog,
             remote,
-            africanPoems,
+            bundledPoems,
             clock,
             Dispatchers.IO,
         )
@@ -90,6 +91,25 @@ class RepositoryTest {
             listOf("Keats" to true, "Shelley" to false),
             poets.observePoets().first().map { it.name to it.isFavourite },
         )
+    }
+
+    @Test
+    fun poetsWhosePoemsShipWithTheAppStayListed() = runBlocking {
+        catalog.bundledNames = listOf("Byron")
+        responses["author"] = """{"authors":["Keats"]}"""
+
+        poets.refreshPoets()
+
+        assertEquals(listOf("Byron", "Keats"), poets.observePoets().first().map { it.name })
+    }
+
+    @Test
+    fun aPoetsPageIncludesPoemsThatShipWithTheApp() = runBlocking {
+        bundledPoems.poems = listOf(bundledPoem("dis-al", "Dis al"))
+
+        val page = poems.observePoemsBy("Jan F. E. Celliers").first { it.isNotEmpty() }
+
+        assertEquals("Dis al", page.single().title)
     }
 
     @Test
@@ -159,10 +179,10 @@ class RepositoryTest {
     }
 
     @Test
-    fun africanPoemsAreFoundByTitlePoetAndLanguageAndCanBeSavedOffline() = runBlocking {
-        africanPoems.poems = listOf(africanPoem("dis-al", "Dis al"), africanPoem("winternag", "Winternag"))
+    fun bundledPoemsAreFoundByTitlePoetAndLanguageAndCanBeSavedOffline() = runBlocking {
+        bundledPoems.poems = listOf(bundledPoem("dis-al", "Dis al"), bundledPoem("winternag", "Winternag"))
 
-        assertEquals(listOf("dis-al"), poems.searchStored("dis").map { it.africanId })
+        assertEquals(listOf("dis-al"), poems.searchStored("dis").map { it.bundledId })
         assertEquals(2, poems.searchStored("celliers").size)
         assertEquals(2, poems.searchStored("afrikaans").size)
         assertEquals(0, poems.searchStored("swahili").size)
@@ -173,33 +193,33 @@ class RepositoryTest {
 
     @Test
     fun correctingABundledPoemKeepsItSaved() = runBlocking {
-        africanPoems.poems = listOf(africanPoem("dis-al", "Dis all"))
+        bundledPoems.poems = listOf(bundledPoem("dis-al", "Dis all"))
         val id = poems.searchStored("dis").single().id
         poems.setFavourite(id, true)
 
-        africanPoems.poems = listOf(africanPoem("dis-al", "Dis al"))
+        bundledPoems.poems = listOf(bundledPoem("dis-al", "Dis al"))
         setUpAgain()
 
-        val poem = poems.observeAfricanPoems().first { it.isNotEmpty() }.single()
+        val poem = poems.observeBundledPoems().first { it.isNotEmpty() }.single()
         assertEquals(id, poem.id)
         assertEquals("Dis al", poem.title)
         assertTrue(poem.isFavourite)
     }
 
     @Test
-    fun everyThirdDayBelongsToAfricanVoicesWithoutPoemsThatNeedAWarning() = runBlocking {
+    fun everyThirdDayFeaturesABundledPoemWithoutAWarning() = runBlocking {
         responses["random,linecount"] = """[{"author":"Keats","title":"Ode","linecount":"14"}]"""
         responses["author,title"] = """[{"lines":["line"]}]"""
-        africanPoems.poems = listOf(
-            africanPoem("one"),
-            africanPoem("two"),
-            africanPoem("death").copy(contentNote = "Take care"),
+        bundledPoems.poems = listOf(
+            bundledPoem("one"),
+            bundledPoem("two"),
+            bundledPoem("death").copy(contentNote = "Take care"),
         )
 
         val week = (0L..11L).map { offset ->
             val day = today.plusDays(offset)
             poems.preparePoemOfTheDay(day)
-            poems.observePoemOfTheDay(day).first()?.africanId
+            poems.observePoemOfTheDay(day).first()?.bundledId
         }
 
         assertEquals(4, week.count { it != null })
@@ -208,16 +228,16 @@ class RepositoryTest {
 
     @Test
     fun anOfflineFirstLaunchStillHasAPoemOfTheDay() = runBlocking {
-        africanPoems.poems = listOf(africanPoem("dis-al"))
+        bundledPoems.poems = listOf(bundledPoem("dis-al"))
 
         assertTrue(poems.preparePoemOfTheDay(today).isSuccess)
-        assertEquals("dis-al", poems.observePoemOfTheDay(today).first()?.africanId)
+        assertEquals("dis-al", poems.observePoemOfTheDay(today).first()?.bundledId)
     }
 
     @Test
     fun theLastUnfinishedPoemIsOfferedUntilItIsFinished() = runBlocking {
-        africanPoems.poems = listOf(africanPoem("one"), africanPoem("two"))
-        val (one, two) = poems.observeAfricanPoems().first { it.isNotEmpty() }
+        bundledPoems.poems = listOf(bundledPoem("one"), bundledPoem("two"))
+        val (one, two) = poems.observeBundledPoems().first { it.isNotEmpty() }
         assertNull(poems.observeContinueReading().first())
 
         poems.setPosition(one.id, 5)
@@ -235,7 +255,7 @@ class RepositoryTest {
             database.poemDao(),
             FakePoetCatalog(),
             remoteFor(server),
-            africanPoems,
+            bundledPoems,
             clock,
             Dispatchers.IO,
         )

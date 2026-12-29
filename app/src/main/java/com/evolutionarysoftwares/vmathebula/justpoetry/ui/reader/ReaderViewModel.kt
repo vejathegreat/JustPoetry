@@ -4,13 +4,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
-import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.AfricanPoemRepository
+import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.BundledPoemRepository
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.Appearance
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.PoemRepository
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.Settings
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.SettingsRepository
 import com.evolutionarysoftwares.vmathebula.justpoetry.di.ApplicationScope
-import com.evolutionarysoftwares.vmathebula.justpoetry.domain.AfricanPoem
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.BundledPoem
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.Poem
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.asUiState
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.navigation.ReaderDestination
@@ -25,8 +25,8 @@ import javax.inject.Inject
 
 data class ReaderUiState(
     val poem: Poem? = null,
-    /** Both texts and the background, when the poem comes from African Voices. */
-    val africanPoem: AfricanPoem? = null,
+    /** Both texts and the background, when the poem ships with the app. */
+    val bundledPoem: BundledPoem? = null,
     val settings: Settings = Settings(),
     val hasFailed: Boolean = false,
 )
@@ -35,7 +35,7 @@ data class ReaderUiState(
 class ReaderViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val poemRepository: PoemRepository,
-    private val africanPoemRepository: AfricanPoemRepository,
+    private val bundledPoemRepository: BundledPoemRepository,
     private val settingsRepository: SettingsRepository,
     @param:ApplicationScope private val applicationScope: CoroutineScope,
 ) : ViewModel() {
@@ -45,11 +45,11 @@ class ReaderViewModel @Inject constructor(
 
     val uiState: StateFlow<ReaderUiState> = combine(
         poemRepository.observePoem(poemId)
-            .map { poem -> poem to poem?.africanId?.let { africanPoemRepository.poem(it) } },
+            .map { poem -> poem to poem?.bundledId?.let { bundledPoemRepository.poem(it) } },
         settingsRepository.settings,
         hasFailed,
-    ) { (poem, africanPoem), settings, hasFailed ->
-        ReaderUiState(poem, africanPoem, settings, hasFailed)
+    ) { (poem, bundledPoem), settings, hasFailed ->
+        ReaderUiState(poem, bundledPoem, settings, hasFailed)
     }.asUiState(ReaderUiState())
 
     init {

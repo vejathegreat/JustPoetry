@@ -9,16 +9,19 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.evolutionarysoftwares.vmathebula.justpoetry.domain.AfricanPoem
-import com.evolutionarysoftwares.vmathebula.justpoetry.data.africanPoem
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.BundledPoem
+import com.evolutionarysoftwares.vmathebula.justpoetry.data.bundledPoem
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.Poem
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.PoemCollection
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.PoemSummary
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.CollectionUiState
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.Poet
-import com.evolutionarysoftwares.vmathebula.justpoetry.ui.african.AfricanVoice
-import com.evolutionarysoftwares.vmathebula.justpoetry.ui.african.AfricanVoicesScreen
-import com.evolutionarysoftwares.vmathebula.justpoetry.ui.african.toShare
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.CollectionPoem
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.CollectionScreen
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.toShare
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.reader.ReaderScreen
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.reader.ReaderUiState
-import com.evolutionarysoftwares.vmathebula.justpoetry.ui.african.Reading
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.Reading
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -27,12 +30,12 @@ import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 @Config(qualifiers = "w400dp-h900dp")
-class AfricanVoicesScreenTest {
+class CollectionScreenTest {
 
     @get:Rule
     val compose = createComposeRule()
 
-    private val poem = africanPoem("dis-al", "Dis al")
+    private val poem = bundledPoem("dis-al", "Dis al")
 
     @Test
     fun bothTextsShowUntilOneIsChosen() {
@@ -71,7 +74,12 @@ class AfricanVoicesScreenTest {
     fun choosingAPoemOpensIt() {
         var opened: Long? = null
         compose.setContent {
-            AfricanVoicesScreen(listOf(AfricanVoice(7, poem, false)), onBack = {}, onPoemClick = { opened = it })
+            CollectionScreen(
+                PoemCollection.AfricanVoices,
+                CollectionUiState(listOf(CollectionPoem(PoemSummary(7, "Dis al", Poet("Poet"), 1, false), poem))),
+                onBack = {},
+                onPoemClick = { opened = it },
+            )
         }
         compose.onNodeWithText("Dis al").performClick()
         assertEquals(7L, opened)
@@ -116,7 +124,7 @@ class AfricanVoicesScreenTest {
         assertEquals(listOf<Int?>(null), positions)
     }
 
-    private fun show(poem: AfricanPoem) = compose.setContent {
+    private fun show(poem: BundledPoem) = compose.setContent {
         val stored = Poem(1, poem.title, Poet(poem.poet), listOf("stored"), false, poem.id)
         Reader(ReaderUiState(stored, poem))
     }

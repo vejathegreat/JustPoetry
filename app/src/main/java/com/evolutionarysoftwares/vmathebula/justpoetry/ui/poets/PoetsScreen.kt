@@ -35,9 +35,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.evolutionarysoftwares.vmathebula.justpoetry.R
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.PoetRepository
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.PoemCollection
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.Poet
-import com.evolutionarysoftwares.vmathebula.justpoetry.ui.african.AfricanVoicesCard
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.asUiState
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.CollectionCard
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.PoetMedallion
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -50,11 +51,11 @@ class PoetsViewModel @Inject constructor(repository: PoetRepository) : ViewModel
 @Composable
 fun PoetsRoute(
     onPoetClick: (String) -> Unit,
-    onAfricanVoicesClick: () -> Unit,
+    onCollectionClick: (PoemCollection) -> Unit,
     viewModel: PoetsViewModel = hiltViewModel(),
 ) {
     val poets by viewModel.poets.collectAsStateWithLifecycle()
-    PoetsScreen(poets, onPoetClick, onAfricanVoicesClick)
+    PoetsScreen(poets, onPoetClick, onCollectionClick)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,7 +63,7 @@ fun PoetsRoute(
 fun PoetsScreen(
     poets: List<Poet>,
     onPoetClick: (String) -> Unit,
-    onAfricanVoicesClick: () -> Unit,
+    onCollectionClick: (PoemCollection) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
@@ -82,7 +83,9 @@ fun PoetsScreen(
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item(span = { GridItemSpan(maxLineSpan) }) { AfricanVoicesCard(onAfricanVoicesClick) }
+            items(PoemCollection.entries, span = { GridItemSpan(maxLineSpan) }) { collection ->
+                CollectionCard(collection, onClick = { onCollectionClick(collection) })
+            }
             items(poets, key = { it.name }) { poet ->
                 PoetTile(poet, onClick = { onPoetClick(poet.name) })
             }

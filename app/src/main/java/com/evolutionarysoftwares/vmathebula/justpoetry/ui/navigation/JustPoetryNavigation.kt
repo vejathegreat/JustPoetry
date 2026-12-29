@@ -17,7 +17,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.evolutionarysoftwares.vmathebula.justpoetry.ui.african.AfricanVoicesRoute
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.PoemCollection
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.CollectionRoute
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.home.HomeRoute
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.poet.PoetRoute
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.poets.PoetsRoute
@@ -57,17 +58,19 @@ fun JustPoetryNavigation(navController: NavHostController = rememberNavControlle
 private fun JustPoetryNavHost(navController: NavHostController) {
     val openPoem = { id: Long -> navController.navigate(ReaderDestination(id)) }
     val openPoet = { name: String -> navController.navigate(PoetDestination(name)) }
-    val openAfricanVoices = { navController.navigate(AfricanVoicesDestination) }
+    val openCollection = { collection: PoemCollection ->
+        navController.navigate(CollectionDestination(collection))
+    }
     val back: () -> Unit = { navController.popBackStack() }
 
     NavHost(navController, startDestination = TodayDestination) {
-        composable<TodayDestination> { HomeRoute(openPoem, openPoet, openAfricanVoices) }
-        composable<PoetsDestination> { PoetsRoute(openPoet, openAfricanVoices) }
+        composable<TodayDestination> { HomeRoute(openPoem, openPoet, openCollection) }
+        composable<PoetsDestination> { PoetsRoute(openPoet, openCollection) }
         composable<SearchDestination> { SearchRoute(openPoem, openPoet) }
         composable<SavedDestination> { SavedRoute(openPoem, openPoet) }
         composable<PoetDestination> { PoetRoute(back, openPoem) }
         composable<ReaderDestination> { ReaderRoute(back, openPoet) }
-        composable<AfricanVoicesDestination> { AfricanVoicesRoute(back, openPoem) }
+        composable<CollectionDestination> { CollectionRoute(back, openPoem) }
     }
 }
 

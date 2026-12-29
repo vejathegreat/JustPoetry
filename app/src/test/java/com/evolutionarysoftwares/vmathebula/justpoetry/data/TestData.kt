@@ -4,8 +4,9 @@ import com.evolutionarysoftwares.vmathebula.justpoetry.data.catalog.PoetCatalog
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.remote.PoetryDbDataSource
 import com.evolutionarysoftwares.vmathebula.justpoetry.di.NetworkModule
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.remote.PoetryDbApi
-import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.AfricanPoemRepository
-import com.evolutionarysoftwares.vmathebula.justpoetry.domain.AfricanPoem
+import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.BundledPoemRepository
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.BundledPoem
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.ContemporaryPoet
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.Poet
 import mockwebserver3.MockWebServer
 import okhttp3.MediaType.Companion.toMediaType
@@ -25,15 +26,17 @@ fun remoteFor(server: MockWebServer): PoetryDbDataSource {
 
 class FakePoetCatalog(vararg poets: String) : PoetCatalog {
     override val names = poets.toList()
+    override var bundledNames = emptyList<String>()
     override fun poet(name: String, isFavourite: Boolean) = Poet(name, isFavourite = isFavourite)
 }
 
-class FakeAfricanPoems(var poems: List<AfricanPoem> = emptyList()) : AfricanPoemRepository {
+class FakeBundledPoems(var poems: List<BundledPoem> = emptyList()) : BundledPoemRepository {
     override suspend fun poems() = poems
     override suspend fun poem(id: String) = poems.find { it.id == id }
+    override suspend fun contemporaryPoets() = emptyList<ContemporaryPoet>()
 }
 
-fun africanPoem(id: String, title: String = id) = AfricanPoem(
+fun bundledPoem(id: String, title: String = id) = BundledPoem(
     id = id,
     title = title,
     poet = "Jan F. E. Celliers",
@@ -44,5 +47,5 @@ fun africanPoem(id: String, title: String = id) = AfricanPoem(
     english = listOf("it's the veld"),
     translator = "A translator",
     note = "A note",
-    source = AfricanPoem.Source("Digters", 1922, "Pienaar", "https://example.org"),
+    source = BundledPoem.Source("Digters", 1922, "Pienaar", "https://example.org"),
 )
