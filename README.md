@@ -5,7 +5,11 @@ and a page designed for verse.
 
 | Today | Poets | Poet | Reading |
 |---|---|---|---|
-| <img src="docs/screenshots/today.png" width="220" alt="Poem of the day"> | <img src="docs/screenshots/poets.png" width="220" alt="Grid of poet portraits"> | <img src="docs/screenshots/poet.png" width="220" alt="John Keats with his biography and poems"> | <img src="docs/screenshots/reader.png" width="220" alt="Ode to a Nightingale"> |
+| <img src="docs/screenshots/today.png" width="220" alt="Poem of the day"> | <img src="docs/screenshots/poets.png" width="220" alt="African, Black and Modern Voices above a grid of poet portraits"> | <img src="docs/screenshots/poet.png" width="220" alt="John Keats with his biography and poems"> | <img src="docs/screenshots/reader.png" width="220" alt="We Wear the Mask with a Listen button"> |
+
+| African Voices | Black Voices | Modern Voices |
+|---|---|---|
+| <img src="docs/screenshots/african-voices.png" width="220" alt="Winternag in Afrikaans with its English translation"> | <img src="docs/screenshots/black-voices.png" width="220" alt="Poems by Black poets with their portraits"> | <img src="docs/screenshots/modern-voices.png" width="220" alt="Films of modern poets to watch in the app"> |
 
 | Today, dark | Reading, dark | Saved, dark |
 |---|---|---|
