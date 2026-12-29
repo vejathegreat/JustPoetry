@@ -27,6 +27,9 @@ data class ReaderDestination(val poemId: Long)
 @Serializable
 data class CollectionDestination(val collection: PoemCollection)
 
+@Serializable
+data class FilmDestination(val youtubeId: String)
+
 enum class Tab(val destination: Any, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     Today(TodayDestination, R.string.tab_today, R.drawable.ic_today),
     Poets(PoetsDestination, R.string.tab_poets, R.drawable.ic_poets),

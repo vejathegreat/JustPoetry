@@ -1,22 +1,25 @@
 package com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -26,8 +29,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -37,11 +42,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.toRoute
+import coil3.compose.AsyncImage
 import com.evolutionarysoftwares.vmathebula.justpoetry.R
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.BundledPoemRepository
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.PoemRepository
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.BundledPoem
-import com.evolutionarysoftwares.vmathebula.justpoetry.domain.ContemporaryPoet
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.ModernPoet
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.PoemCollection
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.PoemSummary
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.asUiState
@@ -61,7 +67,7 @@ data class CollectionPoem(val summary: PoemSummary, val poem: BundledPoem)
 
 data class CollectionUiState(
     val poems: List<CollectionPoem> = emptyList(),
-    val contemporaryPoets: List<ContemporaryPoet> = emptyList(),
+    val modernPoets: List<ModernPoet> = emptyList(),
 )
 
 @HiltViewModel
@@ -78,9 +84,10 @@ class CollectionViewModel @Inject constructor(
             poems = bundledPoemRepository.poems()
                 .filter { it.collection == collection }
                 .mapNotNull { poem -> byBundledId[poem.id]?.let { CollectionPoem(it, poem) } },
-            contemporaryPoets = when (collection) {
+            modernPoets = when (collection) {
                 PoemCollection.AfricanVoices -> emptyList()
-                PoemCollection.BlackVoices -> bundledPoemRepository.contemporaryPoets()
+                PoemCollection.BlackVoices -> bundledPoemRepository.modernPoets().filter { it.isInBlackVoices }
+                PoemCollection.ModernVoices -> bundledPoemRepository.modernPoets()
             },
         )
     }.asUiState(CollectionUiState())
@@ -90,10 +97,11 @@ class CollectionViewModel @Inject constructor(
 fun CollectionRoute(
     onBack: () -> Unit,
     onPoemClick: (Long) -> Unit,
+    onFilmClick: (String) -> Unit,
     viewModel: CollectionViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    CollectionScreen(viewModel.collection, uiState, onBack, onPoemClick)
+    CollectionScreen(viewModel.collection, uiState, onBack, onPoemClick, onFilmClick)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -103,6 +111,7 @@ fun CollectionScreen(
     uiState: CollectionUiState,
     onBack: () -> Unit,
     onPoemClick: (Long) -> Unit,
+    onFilmClick: (String) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val uriHandler = LocalUriHandler.current
@@ -131,13 +140,17 @@ fun CollectionScreen(
                 PoemCollection.BlackVoices -> items(uiState.poems, key = { it.summary.id }) {
                     PoemRow(it.summary, onClick = { onPoemClick(it.summary.id) })
                 }
+                PoemCollection.ModernVoices -> Unit
             }
-            if (uiState.contemporaryPoets.isNotEmpty()) {
-                item { SectionHeader(stringResource(R.string.contemporary_poets)) }
-                item { Introduction(stringResource(R.string.contemporary_poets_introduction)) }
-                items(uiState.contemporaryPoets) { poet ->
-                    ContemporaryPoetRow(poet, onClick = { uriHandler.openUri(poet.url) })
-                }
+            if (collection == PoemCollection.BlackVoices) {
+                item { SectionHeader(stringResource(R.string.modern_voices)) }
+            }
+            items(uiState.modernPoets) { poet ->
+                val film = poet.film
+                ModernPoetRow(
+                    poet,
+                    onClick = { if (film != null) onFilmClick(film.youtubeId) else uriHandler.openUri(poet.url) },
+                )
             }
         }
     }
@@ -162,25 +175,49 @@ private fun Introduction(text: String) {
     )
 }
 
+/** Opens the film if there is one, or else the poet's page. */
 @Composable
-private fun ContemporaryPoetRow(poet: ContemporaryPoet, onClick: () -> Unit) {
-    Column(
+private fun ModernPoetRow(poet: ModernPoet, onClick: () -> Unit) {
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
         Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = ScreenPadding, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(poet.name, style = MaterialTheme.typography.titleMedium)
-        Text(
-            poet.description,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            poet.link,
-            Modifier.padding(top = 4.dp),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.secondary,
+        Column(Modifier.weight(1f)) {
+            Text(poet.name, style = MaterialTheme.typography.titleMedium)
+            Text(poet.description, style = MaterialTheme.typography.bodyMedium, color = muted)
+            Text(
+                poet.film?.title ?: poet.urlLabel,
+                Modifier.padding(top = 4.dp),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.secondary,
+            )
+        }
+        poet.film?.let { FilmThumbnail(it) }
+    }
+}
+
+@Composable
+private fun FilmThumbnail(film: ModernPoet.Film) {
+    Box(
+        Modifier
+            .size(width = 128.dp, height = 72.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Ink),
+        contentAlignment = Alignment.Center,
+    ) {
+        AsyncImage(film.thumbnailUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        Icon(
+            painterResource(R.drawable.ic_play),
+            stringResource(R.string.watch),
+            Modifier
+                .background(Ink.copy(alpha = 0.7f), CircleShape)
+                .padding(6.dp),
+            tint = Color.White,
         )
     }
 }
@@ -218,20 +255,27 @@ private fun VoiceRow(voice: CollectionPoem, onClick: () -> Unit) {
 /** The way in to a collection from other screens. */
 @Composable
 fun CollectionCard(collection: PoemCollection, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val isAfricanVoices = collection == PoemCollection.AfricanVoices
+    val colors = MaterialTheme.colorScheme
+    val (background, titleColor, textColor) = when (collection) {
+        PoemCollection.AfricanVoices ->
+            Triple(colors.secondaryContainer, colors.onSecondaryContainer, colors.onSecondaryContainer)
+        PoemCollection.BlackVoices -> Triple(Ink, Gold, Color.White)
+        PoemCollection.ModernVoices ->
+            Triple(colors.surfaceContainerHighest, colors.onSurface, colors.onSurfaceVariant)
+    }
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
-        color = if (isAfricanVoices) MaterialTheme.colorScheme.secondaryContainer else Ink,
-        contentColor = if (isAfricanVoices) MaterialTheme.colorScheme.onSecondaryContainer else Gold,
+        color = background,
+        contentColor = titleColor,
     ) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(collection.title), style = MaterialTheme.typography.headlineSmall)
             Text(
                 stringResource(collection.summary),
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isAfricanVoices) LocalContentColor.current else Color.White,
+                color = textColor,
             )
         }
     }
@@ -241,16 +285,19 @@ private val PoemCollection.title
     get() = when (this) {
         PoemCollection.AfricanVoices -> R.string.african_voices
         PoemCollection.BlackVoices -> R.string.black_voices
+        PoemCollection.ModernVoices -> R.string.modern_voices
     }
 
 private val PoemCollection.summary
     get() = when (this) {
         PoemCollection.AfricanVoices -> R.string.african_voices_summary
         PoemCollection.BlackVoices -> R.string.black_voices_summary
+        PoemCollection.ModernVoices -> R.string.modern_voices_summary
     }
 
 private val PoemCollection.introduction
     get() = when (this) {
         PoemCollection.AfricanVoices -> R.string.african_voices_intro
         PoemCollection.BlackVoices -> R.string.black_voices_intro
+        PoemCollection.ModernVoices -> R.string.modern_voices_intro
     }

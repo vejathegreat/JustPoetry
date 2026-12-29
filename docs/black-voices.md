@@ -25,4 +25,4 @@ Death dates come from Wikipedia. The recordings are from LibriVox, whose volunte
 
 - Each recording was matched by its LibriVox title. Listen to all ten against the text on screen.
 - *On Liberty and Slavery* is three verses, as quoted in the 1923 source.
-- Check the links in `contemporary_poets.json` from time to time.
+- Check the links in `modern_poets.json` from time to time.

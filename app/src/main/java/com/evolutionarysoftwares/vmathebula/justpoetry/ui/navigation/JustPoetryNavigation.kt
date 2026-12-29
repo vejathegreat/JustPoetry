@@ -19,6 +19,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.PoemCollection
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.collection.CollectionRoute
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.film.FilmRoute
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.home.HomeRoute
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.poet.PoetRoute
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.poets.PoetsRoute
@@ -61,6 +62,7 @@ private fun JustPoetryNavHost(navController: NavHostController) {
     val openCollection = { collection: PoemCollection ->
         navController.navigate(CollectionDestination(collection))
     }
+    val openFilm = { youtubeId: String -> navController.navigate(FilmDestination(youtubeId)) }
     val back: () -> Unit = { navController.popBackStack() }
 
     NavHost(navController, startDestination = TodayDestination) {
@@ -70,7 +72,8 @@ private fun JustPoetryNavHost(navController: NavHostController) {
         composable<SavedDestination> { SavedRoute(openPoem, openPoet) }
         composable<PoetDestination> { PoetRoute(back, openPoem) }
         composable<ReaderDestination> { ReaderRoute(back, openPoet) }
-        composable<CollectionDestination> { CollectionRoute(back, openPoem) }
+        composable<CollectionDestination> { CollectionRoute(back, openPoem, openFilm) }
+        composable<FilmDestination> { FilmRoute(back) }
     }
 }
 

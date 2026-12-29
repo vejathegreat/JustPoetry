@@ -79,6 +79,7 @@ class CollectionScreenTest {
                 CollectionUiState(listOf(CollectionPoem(PoemSummary(7, "Dis al", Poet("Poet"), 1, false), poem))),
                 onBack = {},
                 onPoemClick = { opened = it },
+                onFilmClick = {},
             )
         }
         compose.onNodeWithText("Dis al").performClick()

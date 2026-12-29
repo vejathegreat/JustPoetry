@@ -67,9 +67,16 @@ class BundledPoemRepositoryTest {
     }
 
     @Test
-    fun contemporaryPoetsLinkSecurely() = runTest {
-        repository.contemporaryPoets().also { assertTrue(it.isNotEmpty()) }
+    fun modernPoetsLinkSecurely() = runTest {
+        repository.modernPoets().also { assertTrue(it.isNotEmpty()) }
             .forEach { assertTrue(it.name, it.url.startsWith("https://")) }
+    }
+
+    @Test
+    fun everyFilmCanBeFoundByItsId() = runTest {
+        val films = repository.modernPoets().mapNotNull { it.film }
+        assertEquals(29, films.map { it.youtubeId }.distinct().size)
+        films.forEach { assertTrue(it.title, it.youtubeId.matches(Regex("[\\w-]{11}"))) }
     }
 
     @Test

@@ -43,16 +43,33 @@ data class BundledPoem(
 /** Kept by name because navigation looks its class up at run time. */
 @Keep
 @Serializable
-enum class PoemCollection { AfricanVoices, BlackVoices }
+enum class PoemCollection { AfricanVoices, BlackVoices, ModernVoices }
 
-/** Someone still in copyright: the app only points to where they can be seen or read. */
+/**
+ * A poet still in copyright. The app holds none of their work, only the way to where it is
+ * published: a [film] to watch here, or a page to open in the browser.
+ */
 @Serializable
-data class ContemporaryPoet(
+data class ModernPoet(
     val name: String,
     val description: String,
-    val link: String,
     val url: String,
-)
+    val urlLabel: String,
+    val isInBlackVoices: Boolean = false,
+    val film: Film? = null,
+) {
+    /** Played by YouTube's own player, which counts the view and shows whose film it is. */
+    @Serializable
+    data class Film(
+        val youtubeId: String,
+        val title: String,
+        val by: String,
+        val reader: String? = null,
+    ) {
+        val thumbnailUrl get() = "https://i.ytimg.com/vi/$youtubeId/hqdefault.jpg"
+        val watchUrl get() = "https://www.youtube.com/watch?v=$youtubeId"
+    }
+}
 
 /** Splits a text at its blank lines, so that each verse can sit beside its translation. */
 fun List<String>.verses(): List<List<String>> =

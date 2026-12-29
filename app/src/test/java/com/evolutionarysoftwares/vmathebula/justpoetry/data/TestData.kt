@@ -6,7 +6,7 @@ import com.evolutionarysoftwares.vmathebula.justpoetry.di.NetworkModule
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.remote.PoetryDbApi
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.BundledPoemRepository
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.BundledPoem
-import com.evolutionarysoftwares.vmathebula.justpoetry.domain.ContemporaryPoet
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.ModernPoet
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.Poet
 import mockwebserver3.MockWebServer
 import okhttp3.MediaType.Companion.toMediaType
@@ -33,7 +33,7 @@ class FakePoetCatalog(vararg poets: String) : PoetCatalog {
 class FakeBundledPoems(var poems: List<BundledPoem> = emptyList()) : BundledPoemRepository {
     override suspend fun poems() = poems
     override suspend fun poem(id: String) = poems.find { it.id == id }
-    override suspend fun contemporaryPoets() = emptyList<ContemporaryPoet>()
+    override suspend fun modernPoets() = emptyList<ModernPoet>()
 }
 
 fun bundledPoem(id: String, title: String = id) = BundledPoem(

@@ -42,8 +42,14 @@
     <string name="black_voices">Black Voices</string>
     <string name="black_voices_summary">Black poets who wrote for freedom, love and spring, many read aloud</string>
     <string name="black_voices_intro">Black poets from the Americas, from slavery to the Harlem Renaissance. Tap the speaker in a poem to hear it. Ten of them are read by people.</string>
-    <string name="contemporary_poets">Poets of our time</string>
-    <string name="contemporary_poets_introduction">Their work is still in copyright, so these links open where you can see, hear or read them.</string>
+    <string name="modern_voices">Modern Voices</string>
+    <string name="modern_voices_summary">Poets of the last hundred years, in films you can watch here</string>
+    <string name="modern_voices_intro">Most of these poems are still in copyright, so the app shows films by the people who published them. Films play from YouTube and need a connection.</string>
+    <string name="watch">Watch</string>
+    <string name="film_by">Film published by %1$s</string>
+    <string name="film_reader">Read by %1$s</string>
+    <string name="open_in_youtube">Open in YouTube</string>
+    <string name="film_failed">This film couldn’t load.</string>
     <string name="listen">Listen</string>
     <string name="stop_listening">Stop listening</string>
     <string name="read_aloud_by">Read aloud by %1$s for LibriVox. Plays online.</string>
