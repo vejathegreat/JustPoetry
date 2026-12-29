@@ -8,6 +8,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.local.JustPoetryDatabase
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.local.MIGRATION_1_2
+import com.evolutionarysoftwares.vmathebula.justpoetry.data.local.MIGRATION_2_3
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.local.PoemDao
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.local.PoetDao
 import dagger.Module
@@ -26,7 +27,7 @@ object StorageModule {
     @Singleton
     fun database(@ApplicationContext context: Context): JustPoetryDatabase =
         Room.databaseBuilder(context, JustPoetryDatabase::class.java, JustPoetryDatabase.FILE_NAME)
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
 
     @Provides

@@ -2,6 +2,8 @@ package com.evolutionarysoftwares.vmathebula.justpoetry.di
 
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.catalog.AssetPoetCatalog
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.catalog.PoetCatalog
+import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.AfricanPoemRepository
+import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.AssetAfricanPoemRepository
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.DataStoreSettingsRepository
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.OfflineFirstPoemRepository
 import com.evolutionarysoftwares.vmathebula.justpoetry.data.repository.OfflineFirstPoetRepository
@@ -27,6 +29,10 @@ interface RepositoryModule {
     @Binds
     @Singleton
     fun poemRepository(repository: OfflineFirstPoemRepository): PoemRepository
+
+    @Binds
+    @Singleton
+    fun africanPoemRepository(repository: AssetAfricanPoemRepository): AfricanPoemRepository
 
     @Binds
     @Singleton

@@ -20,6 +20,7 @@
     </plurals>
 
     <string name="poem_of_the_day">Poem of the day</string>
+    <string name="continue_reading">Continue reading</string>
     <string name="read_the_poem">Read the poem</string>
     <string name="poem_of_the_day_failed">Today’s poem couldn’t be loaded. Check your connection and try again.</string>
     <string name="poets_to_meet">Poets to meet</string>
@@ -35,10 +36,22 @@
     <string name="poems_failed">These poems couldn’t be loaded. Check your connection and try again.</string>
     <string name="poems_empty">PoetryDB has no poems by this poet right now.</string>
 
+    <string name="african_voices">African Voices</string>
+    <string name="african_voices_summary">Poems from across the continent, many with the original beside the English</string>
+    <string name="african_voices_intro">Songs, prayers and poems from across the continent. All of them can be read offline.</string>
+    <string name="poem_origin">%1$s · %2$s · %3$s</string>
+    <string name="excerpt">Excerpt</string>
+    <string name="reading_both">Both</string>
+    <string name="reading_english">English</string>
+    <string name="about_poem">About this poem</string>
+    <string name="english_by">English: %1$s</string>
+    <string name="poem_source">Source: %1$s</string>
+    <string name="see_source">See the source</string>
+
     <string name="search_hint">Search poems and poets</string>
     <string name="clear_search">Clear search</string>
     <string name="search_prompt_title">Find a poem</string>
-    <string name="search_prompt_body">Search by title, like “nightingale”, or by poet.</string>
+    <string name="search_prompt_body">Search by title, like “nightingale”, or by poet. African Voices can also be found by language, like “Swahili”.</string>
     <string name="search_empty_title">Nothing found</string>
     <string name="search_empty_body">Try one word from the title, or the poet’s last name.</string>
     <string name="search_offline">You’re seeing poems already on this device. PoetryDB couldn’t be reached.</string>
@@ -51,6 +64,13 @@
     <string name="save_poem">Save poem</string>
     <string name="unsave_poem">Remove poem from saved</string>
     <string name="share_poem">Share poem</string>
+    <string name="share_picture">Share this verse as a picture</string>
+    <string name="share_text">Share the whole poem as text</string>
+    <string name="share_failed">The picture couldn’t be made. Try again.</string>
+    <string name="previous_verse">Previous verse</string>
+    <string name="next_verse">Next verse</string>
+    <string name="verse_position">%1$d of %2$d</string>
+    <string name="widget_description">A new poem every day</string>
     <string name="reading_options">Reading options</string>
     <string name="text_size">Text size</string>
     <string name="appearance">Appearance</string>

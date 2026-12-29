@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,7 +42,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.evolutionarysoftwares.vmathebula.justpoetry.R
+import com.evolutionarysoftwares.vmathebula.justpoetry.domain.PoemSummary
 import com.evolutionarysoftwares.vmathebula.justpoetry.domain.Poet
+import com.evolutionarysoftwares.vmathebula.justpoetry.ui.african.AfricanVoicesCard
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.Message
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.PoemRow
 import com.evolutionarysoftwares.vmathebula.justpoetry.ui.component.PoetMedallion
@@ -59,6 +62,7 @@ import java.time.format.DateTimeFormatter
 fun HomeRoute(
     onPoemClick: (Long) -> Unit,
     onPoetClick: (String) -> Unit,
+    onAfricanVoicesClick: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -66,7 +70,13 @@ fun HomeRoute(
         viewModel.refreshPoemOfTheDay()
         onStopOrDispose {}
     }
-    HomeScreen(uiState, onPoemClick, onPoetClick, onRetry = viewModel::refreshPoemOfTheDay)
+    HomeScreen(
+        uiState,
+        onPoemClick,
+        onPoetClick,
+        onAfricanVoicesClick,
+        onRetry = viewModel::refreshPoemOfTheDay,
+    )
 }
 
 @Composable
@@ -74,6 +84,7 @@ fun HomeScreen(
     uiState: HomeUiState,
     onPoemClick: (Long) -> Unit,
     onPoetClick: (String) -> Unit,
+    onAfricanVoicesClick: () -> Unit,
     onRetry: () -> Unit,
 ) {
     Scaffold { innerPadding ->
@@ -84,7 +95,20 @@ fun HomeScreen(
                 .padding(innerPadding),
         ) {
             item { Greeting(uiState.date) }
+            uiState.continueReading?.let { poem ->
+                item { ContinueReading(poem, onClick = { onPoemClick(poem.id) }) }
+            }
             item { PoemOfTheDay(uiState.poemOfTheDay, onPoemClick, onRetry) }
+            item {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    AfricanVoicesCard(
+                        onAfricanVoicesClick,
+                        Modifier
+                            .padding(start = 12.dp, end = 12.dp, top = 12.dp)
+                            .widthIn(max = 640.dp),
+                    )
+                }
+            }
             if (uiState.poetsToMeet.isNotEmpty()) {
                 item { SectionHeader(stringResource(R.string.poets_to_meet)) }
                 item { PoetsToMeet(uiState.poetsToMeet, onPoetClick) }
@@ -121,6 +145,42 @@ private fun Greeting(date: LocalDate) {
             Modifier.semantics { heading() },
             style = MaterialTheme.typography.displaySmall,
         )
+    }
+}
+
+@Composable
+private fun ContinueReading(poem: PoemSummary, onClick: () -> Unit) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Surface(
+            onClick = onClick,
+            modifier = Modifier
+                .padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
+                .widthIn(max = 640.dp)
+                .fillMaxWidth(),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainer,
+        ) {
+            Row(
+                Modifier.padding(horizontal = 24.dp, vertical = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PoetMedallion(poem.poet, 48.dp)
+                Column {
+                    Text(
+                        stringResource(R.string.continue_reading),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.secondary,
+                    )
+                    Text(
+                        poem.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -174,7 +234,12 @@ private fun DailyPoemContent(state: DailyPoem.Ready, onPoemClick: (Long) -> Unit
             overflow = TextOverflow.Ellipsis,
         )
         Text(
-            stringResource(R.string.by_poet, poem.poet.displayName),
+            // African Voices credits read as phrases, such as "Traditional", so "by" would jar.
+            if (poem.africanId == null) {
+                stringResource(R.string.by_poet, poem.poet.displayName)
+            } else {
+                poem.poet.displayName
+            },
             Modifier.padding(top = 4.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = 0.75f),

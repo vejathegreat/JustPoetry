@@ -23,6 +23,9 @@ data class PoetDestination(val name: String)
 @Serializable
 data class ReaderDestination(val poemId: Long)
 
+@Serializable
+data object AfricanVoicesDestination
+
 enum class Tab(val destination: Any, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     Today(TodayDestination, R.string.tab_today, R.drawable.ic_today),
     Poets(PoetsDestination, R.string.tab_poets, R.drawable.ic_poets),

@@ -7,7 +7,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [PoetEntity::class, PoemEntity::class, DailyPoemEntity::class],
-    version = 2,
+    version = 3,
 )
 abstract class JustPoetryDatabase : RoomDatabase() {
     abstract fun poetDao(): PoetDao
@@ -48,5 +48,15 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
             "CREATE TABLE IF NOT EXISTS daily_poems (epoch_day INTEGER NOT NULL, " +
                 "poem_id INTEGER NOT NULL, PRIMARY KEY(epoch_day))",
         )
+    }
+}
+
+/** Lets the bundled African poems sit beside PoetryDB's, and remembers unfinished poems. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE poems ADD COLUMN african_id TEXT")
+        db.execSQL("ALTER TABLE poems ADD COLUMN position INTEGER")
+        db.execSQL("ALTER TABLE poems ADD COLUMN read_at INTEGER")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_poems_african_id ON poems (african_id)")
     }
 }

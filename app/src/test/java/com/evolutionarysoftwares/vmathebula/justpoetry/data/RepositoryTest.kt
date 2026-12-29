@@ -20,13 +20,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 /** Exercises the repositories against a real database and a real HTTP server. */
 @RunWith(AndroidJUnit4::class)
 class RepositoryTest {
 
-    private val today = LocalDate.of(2026, 12, 22)
+    private val today = LocalDate.of(2026, 12, 22) // Not one of the days that belong to African Voices.
     private val responses = mutableMapOf<String, String>()
     private val server = MockWebServer().apply {
         dispatcher = object : Dispatcher() {
@@ -38,6 +42,8 @@ class RepositoryTest {
     private lateinit var database: JustPoetryDatabase
     private lateinit var poets: OfflineFirstPoetRepository
     private lateinit var poems: OfflineFirstPoemRepository
+    private val africanPoems = FakeAfricanPoems()
+    private val clock = SteppingClock()
 
     @Before
     fun setUp() {
@@ -49,7 +55,14 @@ class RepositoryTest {
         val catalog = FakePoetCatalog("Keats", "Byron")
         val remote = remoteFor(server)
         poets = OfflineFirstPoetRepository(database.poetDao(), catalog, remote, Dispatchers.IO)
-        poems = OfflineFirstPoemRepository(database.poemDao(), catalog, remote, Dispatchers.IO)
+        poems = OfflineFirstPoemRepository(
+            database.poemDao(),
+            catalog,
+            remote,
+            africanPoems,
+            clock,
+            Dispatchers.IO,
+        )
     }
 
     @After
@@ -143,5 +156,95 @@ class RepositoryTest {
 
         assertEquals(1, poems.searchStored("AUTUMN").size)
         assertEquals(0, poems.searchStored("%").size)
+    }
+
+    @Test
+    fun africanPoemsAreFoundByTitlePoetAndLanguageAndCanBeSavedOffline() = runBlocking {
+        africanPoems.poems = listOf(africanPoem("dis-al", "Dis al"), africanPoem("winternag", "Winternag"))
+
+        assertEquals(listOf("dis-al"), poems.searchStored("dis").map { it.africanId })
+        assertEquals(2, poems.searchStored("celliers").size)
+        assertEquals(2, poems.searchStored("afrikaans").size)
+        assertEquals(0, poems.searchStored("swahili").size)
+
+        poems.setFavourite(poems.searchStored("winternag").single().id, true)
+        assertEquals("Winternag", poems.observeFavourites().first().single().title)
+    }
+
+    @Test
+    fun correctingABundledPoemKeepsItSaved() = runBlocking {
+        africanPoems.poems = listOf(africanPoem("dis-al", "Dis all"))
+        val id = poems.searchStored("dis").single().id
+        poems.setFavourite(id, true)
+
+        africanPoems.poems = listOf(africanPoem("dis-al", "Dis al"))
+        setUpAgain()
+
+        val poem = poems.observeAfricanPoems().first { it.isNotEmpty() }.single()
+        assertEquals(id, poem.id)
+        assertEquals("Dis al", poem.title)
+        assertTrue(poem.isFavourite)
+    }
+
+    @Test
+    fun everyThirdDayBelongsToAfricanVoicesWithoutPoemsThatNeedAWarning() = runBlocking {
+        responses["random,linecount"] = """[{"author":"Keats","title":"Ode","linecount":"14"}]"""
+        responses["author,title"] = """[{"lines":["line"]}]"""
+        africanPoems.poems = listOf(
+            africanPoem("one"),
+            africanPoem("two"),
+            africanPoem("death").copy(contentNote = "Take care"),
+        )
+
+        val week = (0L..11L).map { offset ->
+            val day = today.plusDays(offset)
+            poems.preparePoemOfTheDay(day)
+            poems.observePoemOfTheDay(day).first()?.africanId
+        }
+
+        assertEquals(4, week.count { it != null })
+        assertEquals(setOf("one", "two"), week.filterNotNull().toSet())
+    }
+
+    @Test
+    fun anOfflineFirstLaunchStillHasAPoemOfTheDay() = runBlocking {
+        africanPoems.poems = listOf(africanPoem("dis-al"))
+
+        assertTrue(poems.preparePoemOfTheDay(today).isSuccess)
+        assertEquals("dis-al", poems.observePoemOfTheDay(today).first()?.africanId)
+    }
+
+    @Test
+    fun theLastUnfinishedPoemIsOfferedUntilItIsFinished() = runBlocking {
+        africanPoems.poems = listOf(africanPoem("one"), africanPoem("two"))
+        val (one, two) = poems.observeAfricanPoems().first { it.isNotEmpty() }
+        assertNull(poems.observeContinueReading().first())
+
+        poems.setPosition(one.id, 5)
+        poems.setPosition(two.id, 9)
+        assertEquals(two.id, poems.observeContinueReading().first()?.id)
+        assertEquals(9, poems.observePoem(two.id).first()?.position)
+
+        poems.setPosition(two.id, null)
+        assertEquals(one.id, poems.observeContinueReading().first()?.id)
+    }
+
+    /** A new process: nothing in memory, the same database. */
+    private fun setUpAgain() {
+        poems = OfflineFirstPoemRepository(
+            database.poemDao(),
+            FakePoetCatalog(),
+            remoteFor(server),
+            africanPoems,
+            clock,
+            Dispatchers.IO,
+        )
+    }
+
+    private class SteppingClock : Clock() {
+        private var now = 0L
+        override fun instant(): Instant = Instant.ofEpochMilli(++now)
+        override fun getZone(): ZoneId = ZoneOffset.UTC
+        override fun withZone(zone: ZoneId) = this
     }
 }
